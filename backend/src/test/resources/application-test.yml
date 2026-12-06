@@ -1,4 +1,12 @@
 # Test profile: the datasource comes from Testcontainers (@ServiceConnection).
+taskflow:
+  security:
+    jwt:
+      secret: test-only-secret-0123456789abcdef0123456789
+  admin:
+    email: admin@test.local
+    password: Admin12345
+
 logging:
   level:
     root: WARN

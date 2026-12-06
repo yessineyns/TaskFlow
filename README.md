@@ -67,11 +67,14 @@ The backend reads its settings from environment variables, with local defaults f
 | `DB_PASSWORD` | `taskflow` | Database password |
 | `SERVER_PORT` | `8080` | HTTP port |
 | `SPRING_PROFILES_ACTIVE` | `dev` | `dev`, `test` or `prod` |
+| `JWT_SECRET` | dev-only value in `dev` | HS256 signing key, at least 32 bytes. Required outside `dev` |
+| `JWT_EXPIRATION` | `60m` | Access token lifetime |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | `admin@taskflow.local` / `Admin12345` in `dev` | First Admin, created at startup if missing |
 
 ## Roadmap
 
 - [x] Milestone 0: project setup
-- [ ] Milestone 1: authentication (register, login, JWT)
+- [x] Milestone 1: authentication (register, login, JWT)
 - [ ] Milestone 2: user management
 - [ ] Milestone 3: projects and members
 - [ ] Milestone 4: tasks, filtering and pagination

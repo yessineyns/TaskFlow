@@ -15,6 +15,18 @@ spring:
   flyway:
     locations: classpath:db/migration
 
+taskflow:
+  security:
+    jwt:
+      secret: ${JWT_SECRET:}          # required: at least 32 bytes; dev profile provides a local value
+      expiration: ${JWT_EXPIRATION:60m}
+      issuer: taskflow
+  admin:                              # first Admin, created at startup if missing; empty = skip
+    email: ${ADMIN_EMAIL:}
+    password: ${ADMIN_PASSWORD:}
+    first-name: ${ADMIN_FIRST_NAME:System}
+    last-name: ${ADMIN_LAST_NAME:Admin}
+
 server:
   port: ${SERVER_PORT:8080}
   error:
