@@ -78,7 +78,7 @@ The backend reads its settings from environment variables, with local defaults f
 - [x] Milestone 2: user management
 - [x] Milestone 3: projects and members
 - [x] Milestone 4: tasks, filtering and pagination
-- [ ] Milestone 5: dashboard API
+- [x] Milestone 5: dashboard API
 - [ ] Milestone 6: frontend foundation and auth
 - [ ] Milestone 7: projects and tasks UI
 - [ ] Milestone 8: Kanban board

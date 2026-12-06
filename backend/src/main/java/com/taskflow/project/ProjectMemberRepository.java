@@ -17,6 +17,8 @@ public interface ProjectMemberRepository extends JpaRepository<ProjectMember, Lo
 
     long countByProjectId(Long projectId);
 
+    long countByUserId(Long userId);
+
     /** Member counts for a page of projects in one query, instead of one query per project. */
     @Query("select m.project.id as projectId, count(m) as members from ProjectMember m "
             + "where m.project.id in :projectIds group by m.project.id")
