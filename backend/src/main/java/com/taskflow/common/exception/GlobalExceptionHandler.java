@@ -19,6 +19,7 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
@@ -57,6 +58,12 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(AccessDeniedException.class)
     ProblemDetail handleAccessDenied(AccessDeniedException ex) {
         return problem(HttpStatus.FORBIDDEN, "forbidden", "Forbidden", "You are not allowed to perform this action");
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    ProblemDetail handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
+        return problem(HttpStatus.BAD_REQUEST, "request", "Invalid parameter",
+                "'" + ex.getValue() + "' is not a valid value for '" + ex.getName() + "'");
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
@@ -98,7 +105,10 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     protected ResponseEntity<Object> createResponseEntity(
             Object body, HttpHeaders headers, HttpStatusCode statusCode, WebRequest request) {
         // Spring's built-in errors: keep their status and detail, add our type URI.
-        if (body instanceof ProblemDetail problem && problem.getType().equals(URI.create("about:blank"))) {
+        if (body == null) {
+            HttpStatus status = HttpStatus.valueOf(statusCode.value());
+            body = problem(status, "request", status.getReasonPhrase(), "The request could not be processed");
+        } else if (body instanceof ProblemDetail problem && problem.getType().equals(URI.create("about:blank"))) {
             problem.setType(URI.create(TYPE_BASE + "request"));
         }
         return super.createResponseEntity(body, headers, statusCode, request);
