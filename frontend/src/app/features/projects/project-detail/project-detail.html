@@ -48,6 +48,11 @@
         <app-task-list [project]="current" [members]="members.hasValue() ? members.value() : []" />
       </ng-template>
     </mat-tab>
+    <mat-tab label="Stats">
+      <ng-template matTabContent>
+        <app-project-stats [projectId]="current.id" />
+      </ng-template>
+    </mat-tab>
     <mat-tab
       [label]="
         'Members (' + (members.hasValue() ? members.value().length : current.memberCount) + ')'

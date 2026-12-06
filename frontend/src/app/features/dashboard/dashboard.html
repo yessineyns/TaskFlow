@@ -1,0 +1,93 @@
+@if (auth.user(); as user) {
+  <h1>Welcome back, {{ user.firstName }}</h1>
+}
+
+@if (summary.isLoading() && !summary.hasValue()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+@if (summaryError(); as message) {
+  <p class="banner error" role="alert">{{ message }}</p>
+} @else if (summary.hasValue()) {
+  @let d = summary.value();
+  <section aria-label="My numbers" class="tiles">
+    <app-stat-tile label="My open tasks" [value]="d.myOpenTasks" icon="assignment" />
+    <app-stat-tile label="In progress" [value]="d.myInProgress" icon="autorenew" />
+    <app-stat-tile label="Overdue" [value]="d.myOverdue" icon="warning" [alert]="true" />
+    <app-stat-tile
+      label="Due this week"
+      [value]="d.dueThisWeek"
+      icon="event"
+      hint="today and the next 6 days"
+    />
+    <app-stat-tile label="My projects" [value]="d.myProjects" icon="folder" />
+  </section>
+
+  @if (d.platform; as platform) {
+    <h2>Platform</h2>
+    <section aria-label="Platform totals" class="tiles platform">
+      <app-stat-tile label="Users" [value]="platform.users" icon="group" />
+      <app-stat-tile label="Projects" [value]="platform.projects" icon="folder_copy" />
+      <app-stat-tile label="Tasks" [value]="platform.tasks" icon="checklist" />
+    </section>
+  }
+}
+
+<div class="columns">
+  <section class="card my-tasks">
+    <h2>My next tasks</h2>
+    @if (myTasks.hasValue()) {
+      @if (myTasks.value().length === 0) {
+        <p class="muted">Nothing assigned to you right now.</p>
+      } @else {
+        <ul>
+          @for (task of myTasks.value(); track task.id) {
+            <li>
+              <a [routerLink]="['/projects', task.projectId]">{{ task.title }}</a>
+              <span class="meta">
+                <span class="status" [attr.data-status]="task.status">{{
+                  statusLabel(task.status)
+                }}</span>
+                @if (task.dueDate) {
+                  <span [class.overdue]="task.overdue">
+                    @if (task.overdue) {
+                      <mat-icon inline aria-hidden="true">warning</mat-icon>
+                    }
+                    due {{ task.dueDate | date: 'MMM d' }}
+                  </span>
+                } @else {
+                  <span class="muted">no due date</span>
+                }
+              </span>
+            </li>
+          }
+        </ul>
+      }
+    }
+  </section>
+
+  <section class="card stats">
+    <div class="stats-head">
+      <h2>Project statistics</h2>
+      @if (projects.hasValue() && projects.value().content.length > 0) {
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Project</mat-label>
+          <mat-select
+            [value]="selectedProjectId()"
+            (selectionChange)="selectedProjectId.set($event.value)"
+          >
+            @for (project of projects.value().content; track project.id) {
+              <mat-option [value]="project.id">{{ project.name }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      }
+    </div>
+    @if (selectedProjectId(); as projectId) {
+      <app-project-stats [projectId]="projectId" />
+    } @else if (projects.hasValue()) {
+      <p class="muted">
+        You are not in any project yet. <a routerLink="/projects">Go to projects</a>
+      </p>
+    }
+  </section>
+</div>
