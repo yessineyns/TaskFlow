@@ -1,0 +1,7 @@
+# Demo profile: adds sample users, projects and tasks on first start (see DemoDataSeeder)
+# and keeps Swagger UI on, even when combined with the prod profile.
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
