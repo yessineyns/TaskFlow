@@ -1,5 +1,6 @@
 package com.taskflow.support;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -52,6 +53,46 @@ public final class ApiClient {
 
     public String adminToken() throws Exception {
         return login(ADMIN_EMAIL, ADMIN_PASSWORD);
+    }
+
+    /** A signed-in test user. */
+    public record TestUser(long id, String email, String token) {
+        public String bearer() {
+            return ApiClient.bearer(token);
+        }
+    }
+
+    /** Registers a user, gives it the role (via the Admin API) and logs it in. */
+    public TestUser userWithRole(String role, String firstName) throws Exception {
+        String email = uniqueEmail();
+        long id = register(email, firstName, "Test");
+        if (!"EMPLOYEE".equals(role)) {
+            mockMvc.perform(patch("/api/v1/users/" + id + "/role")
+                            .header("Authorization", bearer(adminToken()))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"role\": \"" + role + "\"}"))
+                    .andExpect(status().isOk());
+        }
+        return new TestUser(id, email, login(email, PASSWORD));
+    }
+
+    /** Creates a project as the given user and returns its id. */
+    public long createProject(TestUser owner, String name) throws Exception {
+        String body = mockMvc.perform(post("/api/v1/projects")
+                        .header("Authorization", owner.bearer())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\": \"" + name + "\", \"description\": \"Created in a test\"}"))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        return ((Number) JsonPath.read(body, "$.id")).longValue();
+    }
+
+    public void addMember(TestUser owner, long projectId, String email) throws Exception {
+        mockMvc.perform(post("/api/v1/projects/" + projectId + "/members")
+                        .header("Authorization", owner.bearer())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\": \"" + email + "\"}"))
+                .andExpect(status().isCreated());
     }
 
     public static String bearer(String token) {
