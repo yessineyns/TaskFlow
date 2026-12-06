@@ -9,6 +9,7 @@ import com.taskflow.common.web.SortableFields;
 import com.taskflow.project.dto.MemberResponse;
 import com.taskflow.project.dto.ProjectRequest;
 import com.taskflow.project.dto.ProjectResponse;
+import com.taskflow.task.TaskRepository;
 import com.taskflow.user.User;
 import com.taskflow.user.UserRepository;
 import java.time.Clock;
@@ -29,14 +30,17 @@ public class ProjectService {
     private final ProjectMemberRepository memberRepository;
     private final UserRepository userRepository;
     private final ProjectAccessPolicy accessPolicy;
+    private final TaskRepository taskRepository;
     private final Clock clock;
 
     public ProjectService(ProjectRepository projectRepository, ProjectMemberRepository memberRepository,
-                          UserRepository userRepository, ProjectAccessPolicy accessPolicy, Clock clock) {
+                          UserRepository userRepository, ProjectAccessPolicy accessPolicy,
+                          TaskRepository taskRepository, Clock clock) {
         this.projectRepository = projectRepository;
         this.memberRepository = memberRepository;
         this.userRepository = userRepository;
         this.accessPolicy = accessPolicy;
+        this.taskRepository = taskRepository;
         this.clock = clock;
     }
 
@@ -79,7 +83,7 @@ public class ProjectService {
         return ProjectMapper.toResponse(project, memberRepository.countByProjectId(projectId));
     }
 
-    /** Members (and, from Milestone 4, tasks) are removed by ON DELETE CASCADE in the database. */
+    /** Members and tasks are removed by ON DELETE CASCADE in the database. */
     @Transactional
     public void delete(Long projectId, Actor actor) {
         Project project = accessPolicy.requireManageable(projectId, actor);
@@ -109,6 +113,7 @@ public class ProjectService {
         return ProjectMapper.toMemberResponse(member, project);
     }
 
+    /** The removed member's unfinished tasks in this project become unassigned. */
     @Transactional
     public void removeMember(Long projectId, Long userId, Actor actor) {
         Project project = accessPolicy.requireManageable(projectId, actor);
@@ -117,6 +122,7 @@ public class ProjectService {
         }
         ProjectMember member = memberRepository.findByProjectIdAndUserId(projectId, userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Member", userId));
+        taskRepository.unassignOpenTasks(projectId, userId);
         memberRepository.delete(member);
     }
 }
