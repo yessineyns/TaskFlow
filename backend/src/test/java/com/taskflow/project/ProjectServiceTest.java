@@ -12,6 +12,7 @@ import com.taskflow.common.exception.ConflictException;
 import com.taskflow.common.exception.ResourceNotFoundException;
 import com.taskflow.common.security.Actor;
 import com.taskflow.project.dto.ProjectRequest;
+import com.taskflow.task.TaskRepository;
 import com.taskflow.user.Role;
 import com.taskflow.user.User;
 import com.taskflow.user.UserRepository;
@@ -41,6 +42,8 @@ class ProjectServiceTest {
     private UserRepository userRepository;
     @Mock
     private ProjectAccessPolicy accessPolicy;
+    @Mock
+    private TaskRepository taskRepository;
 
     private ProjectService service;
     private User owner;
@@ -49,7 +52,7 @@ class ProjectServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new ProjectService(projectRepository, memberRepository, userRepository, accessPolicy,
+        service = new ProjectService(projectRepository, memberRepository, userRepository, accessPolicy, taskRepository,
                 Clock.fixed(NOW, ZoneOffset.UTC));
         owner = user(1L, "owner@example.com", Role.MANAGER);
         project = new Project("Apollo", "Moon", owner);
@@ -124,6 +127,18 @@ class ProjectServiceTest {
         assertThatThrownBy(() -> service.removeMember(PROJECT_ID, 1L, ownerActor))
                 .isInstanceOf(ConflictException.class);
         verify(memberRepository, never()).delete(any());
+    }
+
+    @Test
+    void removingAMemberUnassignsTheirOpenTasksInThatProject() {
+        ProjectMember membership = new ProjectMember(project, user(2L, "bob@example.com", Role.EMPLOYEE), NOW);
+        when(accessPolicy.requireManageable(PROJECT_ID, ownerActor)).thenReturn(project);
+        when(memberRepository.findByProjectIdAndUserId(PROJECT_ID, 2L)).thenReturn(Optional.of(membership));
+
+        service.removeMember(PROJECT_ID, 2L, ownerActor);
+
+        verify(taskRepository).unassignOpenTasks(PROJECT_ID, 2L);
+        verify(memberRepository).delete(membership);
     }
 
     @Test
