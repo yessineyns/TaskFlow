@@ -1,0 +1,159 @@
+@if (stats.isLoading() && !stats.hasValue()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+@if (loadError(); as message) {
+  <p class="banner error" role="alert">{{ message }}</p>
+} @else if (stats.hasValue()) {
+  @let s = stats.value();
+  <div class="viz-root">
+    <div class="tiles">
+      <app-stat-tile label="Tasks" [value]="s.totalTasks" icon="task_alt" />
+      <div class="tile completion">
+        <span class="label">Completed</span>
+        <strong class="value">{{ s.completionRate }}%</strong>
+        <div
+          class="meter"
+          role="meter"
+          aria-label="Completion rate"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          [attr.aria-valuenow]="s.completionRate"
+        >
+          <span [style.width.%]="s.completionRate"></span>
+        </div>
+      </div>
+      <app-stat-tile label="Overdue" [value]="s.overdue" icon="warning" [alert]="true" />
+      <app-stat-tile
+        label="Unassigned"
+        [value]="s.unassignedOpen"
+        icon="person_off"
+        hint="open tasks with no assignee"
+      />
+      <app-stat-tile
+        label="Done this week"
+        [value]="s.completedLast7Days"
+        icon="done_all"
+        hint="last 7 days"
+      />
+    </div>
+
+    <div class="panels">
+      <section class="panel">
+        <h3>Tasks by status</h3>
+        @if (s.totalTasks === 0) {
+          <p class="muted">No tasks yet.</p>
+        } @else {
+          <div
+            class="split"
+            role="img"
+            [attr.aria-label]="
+              'To Do ' +
+              s.byStatus.TODO +
+              ', In Progress ' +
+              s.byStatus.IN_PROGRESS +
+              ', Done ' +
+              s.byStatus.DONE
+            "
+          >
+            @for (status of statuses; track status.value) {
+              @if (s.byStatus[status.value] > 0) {
+                <span
+                  class="segment"
+                  [attr.data-status]="status.value"
+                  [style.flex-grow]="s.byStatus[status.value]"
+                  [matTooltip]="status.label + ': ' + s.byStatus[status.value]"
+                ></span>
+              }
+            }
+          </div>
+          <ul class="legend">
+            @for (status of statuses; track status.value) {
+              <li>
+                <span class="swatch" [attr.data-status]="status.value"></span>
+                {{ status.label }} <strong>{{ s.byStatus[status.value] }}</strong>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+
+      <section class="panel">
+        <h3>Tasks by priority</h3>
+        <ul class="bars">
+          @for (priority of priorities.slice().reverse(); track priority.value) {
+            <li>
+              <span class="bar-label">{{ priority.label }}</span>
+              <span class="track">
+                <span
+                  class="bar"
+                  [style.width.%]="percentOf(s.byPriority[priority.value], maxPriority())"
+                  [matTooltip]="priority.label + ': ' + s.byPriority[priority.value]"
+                ></span>
+              </span>
+              <strong class="bar-value">{{ s.byPriority[priority.value] }}</strong>
+            </li>
+          }
+        </ul>
+      </section>
+
+      <section class="panel wide">
+        <div class="panel-head">
+          <h3>Open work per member</h3>
+          <ul class="legend">
+            <li><span class="swatch" data-status="TODO"></span> To Do</li>
+            <li><span class="swatch" data-status="IN_PROGRESS"></span> In Progress</li>
+          </ul>
+        </div>
+        <table class="workload">
+          <thead>
+            <tr>
+              <th scope="col">Member</th>
+              <th scope="col" class="bar-col"><span class="visually-hidden">Open work</span></th>
+              <th scope="col" class="num">To Do</th>
+              <th scope="col" class="num">In Progress</th>
+              <th scope="col" class="num">Overdue</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (w of s.workload; track w.user.id) {
+              <tr>
+                <th scope="row">{{ w.user.firstName }} {{ w.user.lastName }}</th>
+                <td class="bar-col">
+                  <span class="stack" [style.width.%]="percentOf(w.open, maxOpen())">
+                    @if (w.todo > 0) {
+                      <span
+                        class="segment"
+                        data-status="TODO"
+                        [style.flex-grow]="w.todo"
+                        [matTooltip]="'To Do: ' + w.todo"
+                      ></span>
+                    }
+                    @if (w.inProgress > 0) {
+                      <span
+                        class="segment"
+                        data-status="IN_PROGRESS"
+                        [style.flex-grow]="w.inProgress"
+                        [matTooltip]="'In Progress: ' + w.inProgress"
+                      ></span>
+                    }
+                  </span>
+                </td>
+                <td class="num">{{ w.todo }}</td>
+                <td class="num">{{ w.inProgress }}</td>
+                <td class="num">
+                  @if (w.overdue > 0) {
+                    <span class="overdue"
+                      ><mat-icon inline aria-hidden="true">warning</mat-icon> {{ w.overdue }}</span
+                    >
+                  } @else {
+                    0
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </section>
+    </div>
+  </div>
+}

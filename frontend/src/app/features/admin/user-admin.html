@@ -1,0 +1,115 @@
+<header class="page-header">
+  <h1>Users</h1>
+</header>
+
+<form class="filters" [formGroup]="filters" aria-label="User filters">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search">
+    <mat-icon matPrefix>search</mat-icon>
+    <mat-label>Search name or email</mat-label>
+    <input matInput formControlName="search" />
+  </mat-form-field>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Role</mat-label>
+    <mat-select formControlName="role">
+      <mat-option [value]="null">Any role</mat-option>
+      @for (role of roles; track role.value) {
+        <mat-option [value]="role.value">{{ role.label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Account</mat-label>
+    <mat-select formControlName="enabled">
+      <mat-option [value]="null">Any</mat-option>
+      <mat-option [value]="true">Active</mat-option>
+      <mat-option [value]="false">Disabled</mat-option>
+    </mat-select>
+  </mat-form-field>
+</form>
+
+<div class="table-wrap">
+  @if (result.isLoading()) {
+    <mat-progress-bar mode="indeterminate" class="loading" />
+  }
+  @if (loadError(); as message) {
+    <p class="banner error" role="alert">{{ message }}</p>
+  } @else if (result.hasValue()) {
+    @let users = result.value();
+    <table
+      mat-table
+      [dataSource]="users.content"
+      matSort
+      [matSortActive]="sort().active"
+      [matSortDirection]="sort().direction"
+      (matSortChange)="onSort($event)"
+    >
+      <ng-container matColumnDef="firstName">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Name</th>
+        <td mat-cell *matCellDef="let user">
+          {{ user.firstName }} {{ user.lastName }}
+          @if (isSelf(user)) {
+            <span class="you">you</span>
+          }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="email">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Email</th>
+        <td mat-cell *matCellDef="let user">{{ user.email }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="role">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Role</th>
+        <td mat-cell *matCellDef="let user">
+          <mat-select
+            class="role-select"
+            [value]="user.role"
+            [disabled]="isSelf(user) || isBusy(user)"
+            (selectionChange)="changeRole(user, $event.value)"
+            [attr.aria-label]="'Role of ' + user.firstName + ' ' + user.lastName"
+            [matTooltip]="isSelf(user) ? 'You cannot change your own role' : ''"
+          >
+            @for (role of roles; track role.value) {
+              <mat-option [value]="role.value">{{ role.label }}</mat-option>
+            }
+          </mat-select>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="enabled">
+        <th mat-header-cell *matHeaderCellDef>Account</th>
+        <td mat-cell *matCellDef="let user">
+          <mat-slide-toggle
+            [checked]="user.enabled"
+            [disabled]="isSelf(user) || isBusy(user)"
+            (change)="setEnabled(user, $event.checked)"
+            [attr.aria-label]="'Account of ' + user.firstName + ' ' + user.lastName + ' active'"
+          >
+            {{ user.enabled ? 'Active' : 'Disabled' }}
+          </mat-slide-toggle>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="createdAt">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Joined</th>
+        <td mat-cell *matCellDef="let user">{{ user.createdAt | date: 'mediumDate' }}</td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns" [class.disabled]="!row.enabled"></tr>
+      <tr class="mat-row" *matNoDataRow>
+        <td class="mat-cell empty" [attr.colspan]="columns.length">
+          No users match these filters.
+        </td>
+      </tr>
+    </table>
+    <mat-paginator
+      [length]="users.totalElements"
+      [pageIndex]="page()"
+      [pageSize]="size()"
+      [pageSizeOptions]="pageSizeOptions"
+      (page)="onPage($event)"
+      aria-label="User pages"
+    />
+  }
+</div>

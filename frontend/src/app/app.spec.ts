@@ -41,7 +41,7 @@ describe('app routes', () => {
     await harness.navigateByUrl('/');
 
     expect(TestBed.inject(Router).url).toBe('/dashboard');
-    expect(harness.fixture.nativeElement.textContent).toContain('Welcome, Eve');
+    expect(harness.fixture.nativeElement.textContent).toContain('Welcome back, Eve');
   });
 
   it('hides the Users link and blocks /admin for non-admins', async () => {
@@ -59,6 +59,6 @@ describe('app routes', () => {
     await harness.navigateByUrl('/admin');
 
     expect(TestBed.inject(Router).url).toBe('/admin');
-    expect(harness.fixture.nativeElement.textContent).toContain('User management');
+    expect(harness.fixture.nativeElement.textContent).toContain('Search name or email');
   });
 });

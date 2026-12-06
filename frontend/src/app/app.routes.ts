@@ -23,7 +23,7 @@ export const routes: Routes = [
       {
         path: 'dashboard',
         title: 'Dashboard · TaskFlow',
-        loadComponent: () => import('./features/home/home').then((m) => m.Home),
+        loadComponent: () => import('./features/dashboard/dashboard').then((m) => m.Dashboard),
       },
       {
         path: 'projects',
@@ -41,9 +41,7 @@ export const routes: Routes = [
         path: 'admin',
         canMatch: [roleGuard('ADMIN')],
         title: 'Users · TaskFlow',
-        data: { heading: 'User management', milestone: 9 },
-        loadComponent: () =>
-          import('./features/placeholder/placeholder').then((m) => m.Placeholder),
+        loadComponent: () => import('./features/admin/user-admin').then((m) => m.UserAdmin),
       },
       {
         path: '**',
