@@ -1,0 +1,121 @@
+.header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 16px;
+
+  app-task-filters {
+    flex: 1;
+  }
+
+  .new {
+    height: 48px;
+    margin-top: 4px;
+  }
+}
+
+.table-wrap {
+  position: relative;
+  overflow-x: auto;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 12px;
+}
+
+.loading {
+  position: absolute;
+  top: 0;
+  z-index: 1;
+}
+
+table {
+  width: 100%;
+}
+
+.title-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--mat-sys-primary);
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+tr.done .title-link {
+  color: var(--mat-sys-on-surface-variant);
+  text-decoration: line-through;
+}
+
+.status-select {
+  width: 130px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--mat-sys-surface-container-high);
+
+  &[data-status='IN_PROGRESS'] {
+    background: var(--mat-sys-primary-container);
+  }
+
+  &[data-status='DONE'] {
+    background: #d8f0dc;
+  }
+}
+
+.chip {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.chip.overdue {
+  margin-left: 8px;
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+}
+
+.chip.priority {
+  background: var(--mat-sys-surface-container-highest);
+
+  &[data-priority='HIGH'] {
+    background: #ffe0b2;
+    color: #7a3e00;
+  }
+
+  &[data-priority='CRITICAL'] {
+    background: var(--mat-sys-error);
+    color: var(--mat-sys-on-error);
+  }
+
+  &[data-priority='LOW'] {
+    color: var(--mat-sys-on-surface-variant);
+  }
+}
+
+.muted {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.overdue-text {
+  color: var(--mat-sys-error);
+  font-weight: 500;
+}
+
+.empty {
+  padding: 32px 16px;
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+@media (max-width: 800px) {
+  .header {
+    flex-direction: column-reverse;
+  }
+}

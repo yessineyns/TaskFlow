@@ -1,0 +1,105 @@
+<div class="header">
+  <app-task-filters [members]="members()" (filterChange)="onFilter($event)" />
+  <button mat-flat-button class="new" (click)="openNew()">
+    <mat-icon>add</mat-icon>
+    New task
+  </button>
+</div>
+
+<div class="table-wrap">
+  @if (tasks.isLoading()) {
+    <mat-progress-bar mode="indeterminate" class="loading" />
+  }
+
+  @if (loadError(); as message) {
+    <p class="banner error" role="alert">{{ message }}</p>
+  } @else if (tasks.hasValue()) {
+    @let result = tasks.value();
+    <table
+      mat-table
+      [dataSource]="result.content"
+      matSort
+      [matSortActive]="sort().active"
+      [matSortDirection]="sort().direction"
+      (matSortChange)="onSort($event)"
+    >
+      <ng-container matColumnDef="title">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Title</th>
+        <td mat-cell *matCellDef="let task">
+          <button class="title-link" (click)="open(task)">{{ task.title }}</button>
+          @if (task.overdue) {
+            <span class="chip overdue">Overdue</span>
+          }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
+        <td mat-cell *matCellDef="let task">
+          <mat-select
+            class="status-select"
+            [attr.data-status]="task.status"
+            [value]="task.status"
+            [disabled]="!canMove(task)"
+            (selectionChange)="changeStatus(task, $event.value)"
+            [attr.aria-label]="'Status of ' + task.title"
+            panelWidth="null"
+          >
+            @for (status of statuses; track status.value) {
+              <mat-option [value]="status.value">{{ status.label }}</mat-option>
+            }
+          </mat-select>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="priority">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Priority</th>
+        <td mat-cell *matCellDef="let task">
+          <span class="chip priority" [attr.data-priority]="task.priority">{{
+            priorityLabel(task.priority)
+          }}</span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="assignee">
+        <th mat-header-cell *matHeaderCellDef>Assignee</th>
+        <td mat-cell *matCellDef="let task">
+          @if (task.assignee; as assignee) {
+            {{ assignee.firstName }} {{ assignee.lastName }}
+          } @else {
+            <span class="muted">Unassigned</span>
+          }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="dueDate">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Due</th>
+        <td mat-cell *matCellDef="let task" [class.overdue-text]="task.overdue">
+          {{ task.dueDate ? (task.dueDate | date: 'mediumDate') : '—' }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="createdAt">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Created</th>
+        <td mat-cell *matCellDef="let task">{{ task.createdAt | date: 'mediumDate' }}</td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns" [class.done]="row.status === 'DONE'"></tr>
+      <tr class="mat-row" *matNoDataRow>
+        <td class="mat-cell empty" [attr.colspan]="columns.length">
+          No tasks match these filters.
+        </td>
+      </tr>
+    </table>
+
+    <mat-paginator
+      [length]="result.totalElements"
+      [pageIndex]="page()"
+      [pageSize]="size()"
+      [pageSizeOptions]="pageSizeOptions"
+      (page)="onPage($event)"
+      aria-label="Task pages"
+    />
+  }
+</div>
