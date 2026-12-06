@@ -10,3 +10,12 @@ logging:
   level:
     com.taskflow: DEBUG
     org.flywaydb: INFO
+
+# Development-only values. Never reuse them outside your machine.
+taskflow:
+  security:
+    jwt:
+      secret: ${JWT_SECRET:dev-only-secret-change-me-0123456789abcdef}
+  admin:
+    email: ${ADMIN_EMAIL:admin@taskflow.local}
+    password: ${ADMIN_PASSWORD:Admin12345}
