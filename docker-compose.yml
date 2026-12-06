@@ -1,4 +1,7 @@
-# Milestone 0: PostgreSQL only. The backend and frontend containers are added in Milestone 10.
+# Full stack: PostgreSQL + Spring Boot API + Angular app behind nginx.
+#   cp .env.example .env
+#   docker compose up --build        -> http://localhost:8088
+# For local development you can still start only the database: docker compose up -d db
 services:
   db:
     image: postgres:17-alpine
@@ -16,6 +19,36 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    image: taskflow-backend
+    container_name: taskflow-backend
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-prod,demo}
+      DB_URL: jdbc:postgresql://db:5432/${DB_NAME:-taskflow}
+      DB_USERNAME: ${DB_USERNAME:-taskflow}
+      DB_PASSWORD: ${DB_PASSWORD:-taskflow}
+      JWT_SECRET: ${JWT_SECRET:-} # required: the backend refuses to start without 32+ bytes
+      JWT_EXPIRATION: ${JWT_EXPIRATION:-60m}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@taskflow.local}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    image: taskflow-frontend
+    container_name: taskflow-frontend
+    ports:
+      - "${APP_PORT:-8088}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
 
 volumes:
   pgdata:
