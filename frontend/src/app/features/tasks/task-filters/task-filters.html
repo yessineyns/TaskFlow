@@ -1,0 +1,63 @@
+<form class="filters" [formGroup]="form" aria-label="Task filters">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search">
+    <mat-icon matPrefix>search</mat-icon>
+    <mat-label>Search title or description</mat-label>
+    <input matInput formControlName="search" />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Status</mat-label>
+    <mat-select formControlName="status">
+      <mat-option [value]="null">Any status</mat-option>
+      @for (status of statuses; track status.value) {
+        <mat-option [value]="status.value">{{ status.label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Priority</mat-label>
+    <mat-select formControlName="priority">
+      <mat-option [value]="null">Any priority</mat-option>
+      @for (priority of priorities; track priority.value) {
+        <mat-option [value]="priority.value">{{ priority.label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Assignee</mat-label>
+    <mat-select formControlName="assigneeId">
+      <mat-option [value]="null">Anyone</mat-option>
+      @for (member of members(); track member.userId) {
+        <mat-option [value]="member.userId"
+          >{{ member.firstName }} {{ member.lastName }}</mat-option
+        >
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="dates">
+    <mat-label>Due between</mat-label>
+    <mat-date-range-input [rangePicker]="picker">
+      <input matStartDate formControlName="dueFrom" placeholder="From" />
+      <input matEndDate formControlName="dueTo" placeholder="To" />
+    </mat-date-range-input>
+    <mat-datepicker-toggle matIconSuffix [for]="picker" />
+    <mat-date-range-picker #picker />
+  </mat-form-field>
+
+  <mat-checkbox formControlName="overdue">Overdue only</mat-checkbox>
+
+  @if (active()) {
+    <button mat-button type="button" (click)="clear()">
+      <mat-icon>filter_alt_off</mat-icon>
+      Clear filters
+    </button>
+  }
+</form>
+@if (form.hasError('dueRange')) {
+  <p class="field-error range-error" role="alert">
+    The start date must be on or before the end date
+  </p>
+}

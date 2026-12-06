@@ -1,0 +1,26 @@
+.back {
+  margin: -8px 0 8px -12px;
+}
+
+.subtitle {
+  margin: -8px 0 0;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.description {
+  max-width: 800px;
+  white-space: pre-line;
+}
+
+mat-tab-group {
+  margin-top: 16px;
+}
+
+::ng-deep .mat-mdc-tab-body-content {
+  padding-top: 16px;
+}

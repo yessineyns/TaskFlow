@@ -1,0 +1,100 @@
+<h2 mat-dialog-title>{{ task ? (readOnly ? 'Task' : 'Edit task') : 'New task' }}</h2>
+<form [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <mat-dialog-content>
+    @if (error(); as message) {
+      <p class="banner error" role="alert">{{ message }}</p>
+    }
+    @if (task && readOnly) {
+      <p class="banner info">
+        Only the reporter, the assignee, the project owner or an Admin can change this task.
+      </p>
+    }
+
+    <mat-form-field appearance="outline" class="full">
+      <mat-label>Title</mat-label>
+      <input matInput formControlName="title" maxlength="200" required />
+      @if (form.controls.title.hasError('required')) {
+        <mat-error>Title is required</mat-error>
+      } @else if (form.controls.title.hasError('server')) {
+        <mat-error>{{ form.controls.title.getError('server') }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full">
+      <mat-label>Description</mat-label>
+      <textarea matInput formControlName="description" rows="4" maxlength="5000"></textarea>
+    </mat-form-field>
+
+    <div class="row">
+      <mat-form-field appearance="outline">
+        <mat-label>Priority</mat-label>
+        <mat-select formControlName="priority">
+          @for (priority of priorities; track priority.value) {
+            <mat-option [value]="priority.value">{{ priority.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Due date</mat-label>
+        <input matInput [matDatepicker]="duePicker" formControlName="dueDate" [min]="minDueDate" />
+        <mat-datepicker-toggle matIconSuffix [for]="duePicker" />
+        <mat-datepicker #duePicker />
+        @if (form.controls.dueDate.hasError('matDatepickerMin')) {
+          <mat-error>A new task cannot be due in the past</mat-error>
+        } @else if (form.controls.dueDate.hasError('matDatepickerParse')) {
+          <mat-error>Enter a valid date</mat-error>
+        } @else if (form.controls.dueDate.hasError('server')) {
+          <mat-error>{{ form.controls.dueDate.getError('server') }}</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <div class="row">
+      @if (task) {
+        <mat-form-field appearance="outline">
+          <mat-label>Status</mat-label>
+          <mat-select formControlName="status">
+            @for (status of statuses; track status.value) {
+              <mat-option [value]="status.value">{{ status.label }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      }
+
+      <mat-form-field appearance="outline">
+        <mat-label>Assignee</mat-label>
+        <mat-select formControlName="assigneeId">
+          <mat-option [value]="null">Unassigned</mat-option>
+          @for (member of data.members; track member.userId) {
+            <mat-option [value]="member.userId"
+              >{{ member.firstName }} {{ member.lastName }}</mat-option
+            >
+          }
+        </mat-select>
+        @if (form.controls.assigneeId.hasError('server')) {
+          <mat-error>{{ form.controls.assigneeId.getError('server') }}</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    @if (task) {
+      <p class="meta">Reported by {{ task.reporter.firstName }} {{ task.reporter.lastName }}</p>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions>
+    @if (task && canEdit) {
+      <button mat-button type="button" class="danger-text" (click)="delete()">
+        <mat-icon>delete</mat-icon> Delete
+      </button>
+    }
+    <span class="spacer"></span>
+    <button mat-button type="button" mat-dialog-close>{{ readOnly ? 'Close' : 'Cancel' }}</button>
+    @if (!readOnly) {
+      <button mat-flat-button type="submit" [disabled]="saving()">
+        {{ task ? 'Save' : 'Create task' }}
+      </button>
+    }
+  </mat-dialog-actions>
+</form>

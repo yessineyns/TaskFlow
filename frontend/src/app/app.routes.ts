@@ -28,9 +28,14 @@ export const routes: Routes = [
       {
         path: 'projects',
         title: 'Projects · TaskFlow',
-        data: { heading: 'Projects', milestone: 7 },
         loadComponent: () =>
-          import('./features/placeholder/placeholder').then((m) => m.Placeholder),
+          import('./features/projects/project-list/project-list').then((m) => m.ProjectList),
+      },
+      {
+        path: 'projects/:projectId',
+        title: 'Project · TaskFlow',
+        loadComponent: () =>
+          import('./features/projects/project-detail/project-detail').then((m) => m.ProjectDetail),
       },
       {
         path: 'admin',

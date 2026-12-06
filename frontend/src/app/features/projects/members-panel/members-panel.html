@@ -1,0 +1,47 @@
+@if (canManage()) {
+  <form class="add-form" [formGroup]="form" (ngSubmit)="add()" novalidate>
+    <mat-form-field appearance="outline" class="email">
+      <mat-label>Add a member by email</mat-label>
+      <input matInput type="email" formControlName="email" placeholder="name@example.com" />
+      <mat-hint>The person must already have a TaskFlow account</mat-hint>
+      @if (form.controls.email.hasError('email')) {
+        <mat-error>Enter a valid email address</mat-error>
+      }
+    </mat-form-field>
+    <button mat-flat-button type="submit" [disabled]="adding()">
+      <mat-icon>person_add</mat-icon>
+      Add
+    </button>
+  </form>
+  @if (addError(); as message) {
+    <p class="banner error" role="alert">{{ message }}</p>
+  }
+}
+
+<mat-list class="members">
+  @for (member of members(); track member.userId) {
+    <mat-list-item>
+      <span matListItemTitle>
+        {{ member.firstName }} {{ member.lastName }}
+        @if (member.owner) {
+          <span class="owner-badge">Owner</span>
+        }
+        <span class="role-badge" [attr.data-role]="member.role">{{ member.role }}</span>
+      </span>
+      <span matListItemLine
+        >{{ member.email }} · joined {{ member.joinedAt | date: 'mediumDate' }}</span
+      >
+      @if (canManage() && !member.owner) {
+        <button
+          mat-icon-button
+          matListItemMeta
+          (click)="remove(member)"
+          [attr.aria-label]="'Remove ' + member.firstName + ' ' + member.lastName"
+          matTooltip="Remove from project"
+        >
+          <mat-icon>person_remove</mat-icon>
+        </button>
+      }
+    </mat-list-item>
+  }
+</mat-list>

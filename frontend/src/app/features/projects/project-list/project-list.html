@@ -1,0 +1,82 @@
+<header class="page-header">
+  <h1>Projects</h1>
+  @if (canCreate()) {
+    <button mat-flat-button (click)="create()">
+      <mat-icon>add</mat-icon>
+      New project
+    </button>
+  }
+</header>
+
+<div class="toolbar">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search">
+    <mat-icon matPrefix>search</mat-icon>
+    <mat-label>Search projects</mat-label>
+    <input matInput [formControl]="searchControl" />
+  </mat-form-field>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Sort by</mat-label>
+    <mat-select [formControl]="sortControl">
+      <mat-option value="createdAt,desc">Newest first</mat-option>
+      <mat-option value="name,asc">Name (A to Z)</mat-option>
+      <mat-option value="updatedAt,desc">Recently updated</mat-option>
+    </mat-select>
+  </mat-form-field>
+</div>
+
+@if (projects.isLoading()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+
+@if (loadError(); as message) {
+  <p class="banner error" role="alert">{{ message }}</p>
+} @else if (projects.hasValue()) {
+  @let result = projects.value();
+  @if (result.content.length === 0) {
+    <mat-card appearance="outlined" class="empty">
+      <mat-card-content>
+        @if (searchControl.value) {
+          No project matches "{{ searchControl.value }}".
+        } @else if (canCreate()) {
+          You are not in any project yet. Create the first one.
+        } @else {
+          You are not in any project yet. Ask a Manager to add you to one.
+        }
+      </mat-card-content>
+    </mat-card>
+  } @else {
+    <div class="grid">
+      @for (project of result.content; track project.id) {
+        <a class="project-card" [routerLink]="['/projects', project.id]">
+          <mat-card appearance="outlined">
+            <mat-card-header>
+              <mat-card-title>{{ project.name }}</mat-card-title>
+              <mat-card-subtitle
+                >Owner: {{ project.owner.firstName }}
+                {{ project.owner.lastName }}</mat-card-subtitle
+              >
+            </mat-card-header>
+            <mat-card-content>
+              <p class="description">{{ project.description || 'No description' }}</p>
+            </mat-card-content>
+            <mat-card-footer class="meta">
+              <span
+                ><mat-icon inline>group</mat-icon> {{ project.memberCount }}
+                {{ project.memberCount === 1 ? 'member' : 'members' }}</span
+              >
+              <span>Created {{ project.createdAt | date: 'mediumDate' }}</span>
+            </mat-card-footer>
+          </mat-card>
+        </a>
+      }
+    </div>
+  }
+  <mat-paginator
+    [length]="result.totalElements"
+    [pageIndex]="page()"
+    [pageSize]="size()"
+    [pageSizeOptions]="pageSizeOptions"
+    (page)="onPage($event)"
+    aria-label="Projects pages"
+  />
+}

@@ -1,0 +1,57 @@
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+
+  .search {
+    flex: 1;
+    min-width: 240px;
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+  margin: 16px 0;
+}
+
+.project-card {
+  color: inherit;
+  text-decoration: none;
+
+  mat-card {
+    height: 100%;
+    transition:
+      box-shadow 0.15s,
+      border-color 0.15s;
+  }
+
+  &:hover mat-card,
+  &:focus-visible mat-card {
+    border-color: var(--mat-sys-primary);
+    box-shadow: var(--mat-sys-level2);
+  }
+}
+
+.description {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: 8px 0 0;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.meta {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 16px 16px;
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-small);
+}
+
+.empty {
+  margin: 16px 0;
+}

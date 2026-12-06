@@ -1,0 +1,59 @@
+<a mat-button routerLink="/projects" class="back"><mat-icon>arrow_back</mat-icon> All projects</a>
+
+@if (project.isLoading() && !project.hasValue()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+
+@if (notFound()) {
+  <mat-card appearance="outlined">
+    <mat-card-content>
+      <h1>Project not found</h1>
+      <p>This project does not exist, or you are not a member of it.</p>
+    </mat-card-content>
+  </mat-card>
+} @else if (loadError(); as message) {
+  <p class="banner error" role="alert">{{ message }}</p>
+} @else if (project.hasValue()) {
+  @let current = project.value();
+  <header class="page-header">
+    <div>
+      <h1>{{ current.name }}</h1>
+      <p class="subtitle">
+        Owner: {{ current.owner.firstName }} {{ current.owner.lastName }} ·
+        {{ current.memberCount }} {{ current.memberCount === 1 ? 'member' : 'members' }} · created
+        {{ current.createdAt | date: 'mediumDate' }}
+      </p>
+    </div>
+    @if (canManage()) {
+      <div class="actions">
+        <button mat-stroked-button (click)="edit(current)"><mat-icon>edit</mat-icon> Edit</button>
+        <button mat-stroked-button class="danger-outline" (click)="delete(current)">
+          <mat-icon>delete</mat-icon> Delete
+        </button>
+      </div>
+    }
+  </header>
+  @if (current.description) {
+    <p class="description">{{ current.description }}</p>
+  }
+
+  <mat-tab-group mat-stretch-tabs="false" animationDuration="0ms">
+    <mat-tab label="Tasks">
+      <app-task-list [project]="current" [members]="members.hasValue() ? members.value() : []" />
+    </mat-tab>
+    <mat-tab
+      [label]="
+        'Members (' + (members.hasValue() ? members.value().length : current.memberCount) + ')'
+      "
+    >
+      @if (members.hasValue()) {
+        <app-members-panel
+          [projectId]="current.id"
+          [members]="members.value()"
+          [canManage]="canManage()"
+          (changed)="onMembersChanged()"
+        />
+      }
+    </mat-tab>
+  </mat-tab-group>
+}
