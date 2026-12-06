@@ -1,0 +1,39 @@
+<mat-toolbar class="topbar">
+  <a class="brand" routerLink="/dashboard">
+    <mat-icon aria-hidden="true">view_kanban</mat-icon>
+    <span>TaskFlow</span>
+  </a>
+
+  <nav class="nav" aria-label="Main">
+    <a mat-button routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
+    <a mat-button routerLink="/projects" routerLinkActive="active">Projects</a>
+    @if (auth.isAdmin()) {
+      <a mat-button routerLink="/admin" routerLinkActive="active">Users</a>
+    }
+  </nav>
+
+  <span class="spacer"></span>
+
+  @if (auth.user(); as user) {
+    <button mat-button class="user-button" [matMenuTriggerFor]="userMenu" aria-label="Account menu">
+      <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+      <span class="user-name">{{ user.firstName }}</span>
+    </button>
+    <mat-menu #userMenu="matMenu" xPosition="before">
+      <div class="menu-header">
+        <strong>{{ user.firstName }} {{ user.lastName }}</strong>
+        <span>{{ user.email }}</span>
+        <span class="role-badge" [attr.data-role]="user.role">{{ user.role }}</span>
+      </div>
+      <mat-divider />
+      <button mat-menu-item (click)="logout()">
+        <mat-icon>logout</mat-icon>
+        <span>Sign out</span>
+      </button>
+    </mat-menu>
+  }
+</mat-toolbar>
+
+<main class="content">
+  <router-outlet />
+</main>

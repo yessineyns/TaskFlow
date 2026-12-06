@@ -6,7 +6,7 @@ A full-stack task management platform, similar to a simplified Jira: projects, m
 | --- | --- |
 | Backend | Java 21, Spring Boot 4, Spring Data JPA, Spring Security + JWT |
 | Database | PostgreSQL 17, Flyway migrations |
-| Frontend | Angular 22, TypeScript |
+| Frontend | Angular 22, TypeScript, Angular Material |
 | Tests | JUnit 5, Mockito, Testcontainers, Vitest |
 | Packaging | Docker, Docker Compose, GitHub Actions |
 
@@ -79,7 +79,7 @@ The backend reads its settings from environment variables, with local defaults f
 - [x] Milestone 3: projects and members
 - [x] Milestone 4: tasks, filtering and pagination
 - [x] Milestone 5: dashboard API
-- [ ] Milestone 6: frontend foundation and auth
+- [x] Milestone 6: frontend foundation and auth
 - [ ] Milestone 7: projects and tasks UI
 - [ ] Milestone 8: Kanban board
 - [ ] Milestone 9: dashboard and admin UI
