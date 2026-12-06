@@ -1,0 +1,12 @@
+# Local development: verbose SQL logging, Swagger UI on.
+spring:
+  jpa:
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+
+logging:
+  level:
+    com.taskflow: DEBUG
+    org.flywaydb: INFO

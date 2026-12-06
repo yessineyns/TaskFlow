@@ -1,0 +1,17 @@
+# Environment
+.env
+
+# Backend (Maven)
+backend/target/
+
+# Frontend (Angular)
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+
+# IDEs and OS
+.idea/
+*.iml
+.vscode/*
+!frontend/.vscode/
+.DS_Store
