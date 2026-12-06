@@ -75,7 +75,7 @@ The backend reads its settings from environment variables, with local defaults f
 
 - [x] Milestone 0: project setup
 - [x] Milestone 1: authentication (register, login, JWT)
-- [ ] Milestone 2: user management
+- [x] Milestone 2: user management
 - [ ] Milestone 3: projects and members
 - [ ] Milestone 4: tasks, filtering and pagination
 - [ ] Milestone 5: dashboard API
