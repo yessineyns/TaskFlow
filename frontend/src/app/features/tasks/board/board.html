@@ -1,0 +1,94 @@
+<div class="header">
+  <app-task-filters mode="board" [members]="members()" (filterChange)="onFilter($event)" />
+  <button mat-flat-button class="new" (click)="openNew()">
+    <mat-icon>add</mat-icon>
+    New task
+  </button>
+</div>
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+@if (loadError(); as message) {
+  <p class="banner error" role="alert">{{ message }}</p>
+}
+
+<div class="board" cdkDropListGroup>
+  @for (column of statuses; track column.value) {
+    <section
+      class="column"
+      [attr.data-status]="column.value"
+      [attr.aria-label]="column.label + ' column'"
+    >
+      <header>
+        <h2>{{ column.label }}</h2>
+        <span class="count">{{ columns()[column.value].length }}</span>
+      </header>
+
+      <div
+        class="cards"
+        cdkDropList
+        [cdkDropListData]="column.value"
+        [cdkDropListSortingDisabled]="true"
+        (cdkDropListDropped)="onDrop($event)"
+      >
+        @for (task of columns()[column.value]; track task.id) {
+          <article
+            class="card"
+            cdkDrag
+            [cdkDragData]="task"
+            [cdkDragDisabled]="!canMove(task) || isSaving(task)"
+            [class.locked]="!canMove(task)"
+            [class.saving]="isSaving(task)"
+            [attr.data-task-id]="task.id"
+          >
+            <div class="card-top">
+              <button class="title" (click)="open(task)">{{ task.title }}</button>
+              @if (canMove(task)) {
+                <button
+                  mat-icon-button
+                  class="menu"
+                  [matMenuTriggerFor]="moveMenu"
+                  [attr.aria-label]="'Move ' + task.title"
+                  [disabled]="isSaving(task)"
+                >
+                  <mat-icon>more_vert</mat-icon>
+                </button>
+                <mat-menu #moveMenu="matMenu">
+                  @for (target of statuses; track target.value) {
+                    @if (target.value !== task.status) {
+                      <button mat-menu-item (click)="move(task, target.value)">
+                        Move to {{ target.label }}
+                      </button>
+                    }
+                  }
+                </mat-menu>
+              }
+            </div>
+
+            <div class="card-meta">
+              <span class="chip priority" [attr.data-priority]="task.priority">{{
+                priorityLabel(task.priority)
+              }}</span>
+              @if (task.dueDate) {
+                <span class="due" [class.overdue]="task.overdue">
+                  <mat-icon inline>event</mat-icon>
+                  {{ task.dueDate | date: 'MMM d' }}
+                </span>
+              }
+              <span class="spacer"></span>
+              @if (task.assignee; as assignee) {
+                <span class="avatar" [matTooltip]="assignee.firstName + ' ' + assignee.lastName">
+                  {{ assignee.firstName.charAt(0) }}{{ assignee.lastName.charAt(0) }}
+                </span>
+              }
+            </div>
+            <div class="placeholder" *cdkDragPlaceholder></div>
+          </article>
+        } @empty {
+          <p class="empty">No tasks</p>
+        }
+      </div>
+    </section>
+  }
+</div>

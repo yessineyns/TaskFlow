@@ -16,6 +16,20 @@ export const PRIORITIES: { value: TaskPriority; label: string }[] = [
   { value: 'CRITICAL', label: 'Critical' },
 ];
 
+/** Higher is more urgent. Same order as the backend's priority_rank column. */
+export const PRIORITY_RANK: Record<TaskPriority, number> = {
+  LOW: 1,
+  MEDIUM: 2,
+  HIGH: 3,
+  CRITICAL: 4,
+};
+
+/** Mirrors the backend's BoardResponse: always three columns in board order. */
+export interface Board {
+  projectId: number;
+  columns: { status: TaskStatus; tasks: Task[] }[];
+}
+
 export function statusLabel(status: TaskStatus): string {
   return STATUSES.find((s) => s.value === status)?.label ?? status;
 }

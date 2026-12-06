@@ -38,8 +38,15 @@
   }
 
   <mat-tab-group mat-stretch-tabs="false" animationDuration="0ms">
-    <mat-tab label="Tasks">
-      <app-task-list [project]="current" [members]="members.hasValue() ? members.value() : []" />
+    <mat-tab label="Board">
+      <ng-template matTabContent>
+        <app-board [project]="current" [members]="members.hasValue() ? members.value() : []" />
+      </ng-template>
+    </mat-tab>
+    <mat-tab label="List">
+      <ng-template matTabContent>
+        <app-task-list [project]="current" [members]="members.hasValue() ? members.value() : []" />
+      </ng-template>
     </mat-tab>
     <mat-tab
       [label]="
