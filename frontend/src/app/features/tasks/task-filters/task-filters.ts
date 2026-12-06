@@ -51,6 +51,8 @@ const dueRangeValid = (group: AbstractControl): ValidationErrors | null => {
 })
 export class TaskFilters {
   readonly members = input<Member[]>([]);
+  /** The board has its own status columns and does not filter by date, so it shows fewer fields. */
+  readonly mode = input<'list' | 'board'>('list');
 
   protected readonly statuses = STATUSES;
   protected readonly priorities = PRIORITIES;

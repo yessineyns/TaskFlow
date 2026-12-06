@@ -3,7 +3,14 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { API_BASE } from '../../core/api';
 import { Page, PageRequest, toParams } from '../../core/api/page';
-import { CreateTaskRequest, Task, TaskFilter, TaskStatus, UpdateTaskRequest } from './task.models';
+import {
+  Board,
+  CreateTaskRequest,
+  Task,
+  TaskFilter,
+  TaskStatus,
+  UpdateTaskRequest,
+} from './task.models';
 
 /** Typed calls to the task endpoints. */
 @Injectable({ providedIn: 'root' })
@@ -14,6 +21,16 @@ export class TaskService {
     // Only "true" is a meaningful overdue filter; unchecked means "don't filter".
     const params = toParams({ ...filter, overdue: filter.overdue ? true : null, ...page });
     return this.http.get<Page<Task>>(`${API_BASE}/projects/${projectId}/tasks`, { params });
+  }
+
+  /** The board takes the text, priority and assignee filters; status is the columns themselves. */
+  board(projectId: number, filter: TaskFilter): Observable<Board> {
+    const params = toParams({
+      search: filter.search,
+      priority: filter.priority,
+      assigneeId: filter.assigneeId,
+    });
+    return this.http.get<Board>(`${API_BASE}/projects/${projectId}/board`, { params });
   }
 
   create(projectId: number, request: CreateTaskRequest): Observable<Task> {

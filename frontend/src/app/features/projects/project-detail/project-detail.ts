@@ -14,6 +14,7 @@ import { AuthService } from '../../../core/auth/auth.service';
 import { errorMessage } from '../../../core/http/problem';
 import { confirm } from '../../../shared/confirm-dialog/confirm-dialog';
 import { NotifyService } from '../../../shared/notify.service';
+import { Board } from '../../tasks/board/board';
 import { TaskList } from '../../tasks/task-list/task-list';
 import { MembersPanel } from '../members-panel/members-panel';
 import { canManageProject } from '../permissions';
@@ -21,7 +22,7 @@ import { Project } from '../project.models';
 import { ProjectService } from '../project.service';
 import { ProjectFormDialog } from '../project-form-dialog/project-form-dialog';
 
-/** One project: header with owner actions, then Tasks and Members tabs. */
+/** One project: header with owner actions, then Board, List and Members tabs. */
 @Component({
   selector: 'app-project-detail',
   imports: [
@@ -32,6 +33,7 @@ import { ProjectFormDialog } from '../project-form-dialog/project-form-dialog';
     MatIconModule,
     MatProgressBarModule,
     MatTabsModule,
+    Board,
     MembersPanel,
     TaskList,
   ],
@@ -46,6 +48,7 @@ export class ProjectDetail {
   private readonly auth = inject(AuthService);
 
   private readonly taskList = viewChild(TaskList);
+  private readonly board = viewChild(Board);
 
   /** From the URL, bound by the router. */
   readonly projectId = input.required({ transform: numberAttribute });
@@ -110,5 +113,6 @@ export class ProjectDetail {
     this.project.reload();
     // Only rendered while its tab is open; otherwise it loads fresh when the tab is opened.
     this.taskList()?.reload();
+    this.board()?.reload();
   }
 }
