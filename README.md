@@ -127,22 +127,4 @@ All settings come from environment variables (see `.env.example`):
 | `JWT_EXPIRATION` | `60m` | Access token lifetime |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | from `.env` | First Admin, created at startup if missing |
 
-For a real deployment, set your own `JWT_SECRET` and `ADMIN_PASSWORD`, use `SPRING_PROFILES_ACTIVE=prod`, and put HTTPS in front of the frontend container.
-
-## Roadmap
-
-All planned milestones are done:
-
-- [x] Milestone 0: project setup
-- [x] Milestone 1: authentication (register, login, JWT)
-- [x] Milestone 2: user management
-- [x] Milestone 3: projects and members
-- [x] Milestone 4: tasks, filtering and pagination
-- [x] Milestone 5: dashboard API
-- [x] Milestone 6: frontend foundation and auth
-- [x] Milestone 7: projects and tasks UI
-- [x] Milestone 8: Kanban board
-- [x] Milestone 9: dashboard and admin UI
-- [x] Milestone 10: Docker packaging and polish
-
 Possible next steps: refresh tokens, comments and attachments on tasks, email notifications, and real-time board updates over WebSockets.
